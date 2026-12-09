@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2933">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Survey">
+<title>Mangwon building survey</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="map" aria-label="Map of the slice's buildings"></div>
+
+<header id="bar">
+  <div id="progress" aria-live="polite">Loading…</div>
+  <div id="net" class="pill" hidden></div>
+  <button id="locate" class="round" title="Show my position" aria-label="Show my position">◎</button>
+  <button id="menu-open" class="round" title="Menu" aria-label="Menu">☰</button>
+</header>
+
+<section id="sheet" hidden aria-label="Building">
+  <div class="grip"></div>
+  <header>
+    <div class="title"><b id="s-title"></b><small id="s-sub"></small></div>
+    <button id="s-next" class="ghost" title="Nearest building not done yet">Next ›</button>
+    <button id="s-close" class="ghost" aria-label="Close">✕</button>
+  </header>
+  <div class="body" id="s-body">
+    <div id="s-photos" class="photos"></div>
+    <div id="s-ai" class="ai"></div>
+    <div id="s-form"></div>
+    <div class="actions"><button id="s-done" class="primary">Mark done</button></div>
+  </div>
+</section>
+
+<div id="viewer" hidden>
+  <img id="v-img" alt="Photo">
+  <div class="v-bar">
+    <span id="v-hint">Tap the wall to sample its colour</span>
+    <button id="v-delete" class="danger">Delete</button>
+    <button id="v-close">Close</button>
+  </div>
+</div>
+
+<dialog id="menu">
+  <form method="dialog" class="menu-head"><b>Mangwon building survey</b><button aria-label="Close">✕</button></form>
+  <section>
+    <h3>Export</h3>
+    <p class="muted">One JSON file keyed by OSM id, parameters only (no photos). Copy it to <code>map/survey.json</code>.</p>
+    <div class="row"><button id="m-share" class="primary">Share…</button><button id="m-download">Download</button>
+      <label class="button">Import…<input id="m-import" type="file" accept="application/json,.json" hidden></label></div>
+    <p id="m-export-info" class="muted"></p>
+  </section>
+  <section>
+    <h3>AI pre-fill</h3>
+    <label>Claude API key <input id="m-key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+    <label>Model <input id="m-model" type="text" autocomplete="off" spellcheck="false"></label>
+    <label class="check"><input id="m-auto" type="checkbox"> Run it by itself when I leave a building with new photos</label>
+    <p class="muted">The key stays on this phone. Photos go to the Claude API only when a pre-fill runs; when offline, pre-fills wait and run once you are back online.</p>
+    <p id="m-ai-info" class="muted"></p>
+  </section>
+  <section>
+    <h3>Map</h3>
+    <label class="check"><input id="m-tiles" type="checkbox"> OpenStreetMap background (online; tiles seen once stay offline)</label>
+    <p id="m-fp-info" class="muted"></p>
+    <div class="row"><button id="m-refresh">Update footprints from OSM</button><button id="m-bundled">Use the bundled set</button></div>
+    <div id="m-orphans"></div>
+  </section>
+  <section>
+    <h3>This phone</h3>
+    <p id="m-storage" class="muted"></p>
+    <p class="muted">On iPhone, use Share → Add to Home Screen and open the survey from there: Safari can clear a website's data after a week unused, but not an installed app's.</p>
+  </section>
+  <section class="muted small" id="m-credits"></section>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<input id="f-camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="f-library" type="file" accept="image/*" hidden>
+
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
